@@ -36,7 +36,7 @@
   <div class="container narrow legal-body">
   <h1>Privacy Policy</h1>
   <p><strong>String Dating Inc.</strong><br />
-  Last updated: October 11, 2026</p>
+  Last updated: December 2, 2026</p>
   <p>This policy explains what String collects, why, who we share it with, and what you can do about it. It applies to the String mobile app and stringdatingapp.com.</p>
   <p>Questions: <strong>support@stringdatingapp.com</strong></p>
   <hr />
@@ -53,7 +53,7 @@
   <ul>
   <li>Mobile phone number (used to create and sign in to your account)</li>
   <li>First name</li>
-  <li>Date of birth or age</li>
+  <li>Date of birth. Other people see the age it gives, never your birthday.</li>
   <li>Gender, and the genders you want to be shown</li>
   </ul>
   <p><strong>Profile</strong></p>
@@ -61,6 +61,10 @@
   <li>Photos</li>
   <li>Short written answers, interests, values, and date preferences</li>
   <li>Your price comfort level for dates</li>
+  </ul>
+  <p><strong>Identity verification (optional)</strong></p>
+  <ul>
+  <li>If you choose <em>Verify your identity</em>, one selfie. We compare the face in it with the face in your main profile photo to confirm the profile is really you. This is biometric data. We delete the selfie right after the comparison, whatever the result, and keep only the result (verified or not) and a match score. It is not shown to anyone, not used for anything else, and not used to train any model.</li>
   </ul>
   <p><strong>Location</strong></p>
   <ul>
@@ -84,7 +88,7 @@
   <li>Basic device and app information used for crash reporting and diagnostics</li>
   <li>Usage events (screens opened, features used) used to understand whether the product works</li>
   </ul>
-  <p>We do not collect your contacts, your camera roll, your precise location in the background, or any biometric data.</p>
+  <p>We do not collect your contacts, your camera roll, or your precise location in the background. The only biometric data we handle is the optional verification selfie described above, and it is deleted right after the comparison.</p>
   <hr />
   <h2>3. Why we collect it</h2>
   <table>
@@ -128,6 +132,14 @@
   <td>To keep the app safe and to review accounts</td>
   </tr>
   <tr>
+  <td>Date of birth</td>
+  <td>To confirm you are 18 or older, to show your age, and to suggest only all-ages venues to anyone under 21</td>
+  </tr>
+  <tr>
+  <td>Verification selfie (optional)</td>
+  <td>To confirm your profile is really you; deleted right after the comparison</td>
+  </tr>
+  <tr>
   <td>Push token</td>
   <td>To notify you about matches, messages, and safety reminders</td>
   </tr>
@@ -167,8 +179,8 @@
   </tr>
   <tr>
   <td>Amazon Web Services</td>
-  <td>Photos</td>
-  <td>Storage and automated photo moderation</td>
+  <td>Photos, chat images, and the verification selfie if you verify</td>
+  <td>Storage, automated photo moderation (Amazon Rekognition), and the one-time face comparison for verification</td>
   </tr>
   <tr>
   <td>Expo</td>
@@ -182,18 +194,13 @@
   </tr>
   <tr>
   <td>Anthropic</td>
-  <td>Message context, when you use AI-assisted features</td>
-  <td>Conversation suggestions</td>
+  <td>The interests, date ideas, values and profile tags of two matched people; post-date survey answers; the text of a menu you scan; the names of places near a date</td>
+  <td>Conversation starters and reminders, understanding survey feedback, menu reading, and post-date suggestions</td>
   </tr>
   <tr>
   <td>Google</td>
-  <td>Venue searches</td>
-  <td>Venue information</td>
-  </tr>
-  <tr>
-  <td>Mapbox</td>
-  <td>Approximate coordinates</td>
-  <td>Maps shown in the app</td>
+  <td>The location of a date's venue (never your own location)</td>
+  <td>Suggestions of places nearby after a date</td>
   </tr>
   <tr>
   <td>PostHog</td>
@@ -210,10 +217,15 @@
   <td>All server-side data</td>
   <td>Application hosting</td>
   </tr>
+  <tr>
+  <td>Upstash</td>
+  <td>Account identifiers and IP addresses, briefly</td>
+  <td>Rate limiting and short-lived caches</td>
+  </tr>
   </tbody>
   </table>
   <p>We may also disclose information if required by law, or where we believe in good faith that disclosure is necessary to prevent serious harm.</p>
-  <p><strong>Other users</strong> see your profile: your first name, age, photos, and the written parts of your profile. They see your city, never your exact location or how far away you are.</p>
+  <p><strong>Other users</strong> see your profile: your first name, age, photos, and the written parts of your profile. They see your neighbourhood and an approximate distance, measured to the centre of that area, never your exact location.</p>
   <hr />
   <h2>6. Your emergency contact — someone else's information</h2>
   <p>When you add an emergency contact, you give us the name and phone number of a person who is not a String user and has not agreed to anything with us.</p>
@@ -223,7 +235,7 @@
   <li>We text them <strong>only</strong> after they have agreed, themselves, to receive safety alerts from us, and then only if a check-in timer you started expires without your confirmation. We never text them to ask.</li>
   <li>The message tells them your first name, that a check-in you set has expired, and asks them to check on you. It may include a link showing your last shared location.</li>
   <li>We never use their number for marketing, and we never share it with anyone except the provider that delivers the message.</li>
-  <li>You can remove them at any time in the app's safety settings, which deletes their information.</li>
+  <li>You can remove them at any time in the app's safety settings. That deletes their name and phone number. We keep a one-way cryptographic hash of their number, when they agreed to alerts and which consent text they saw, and whether they asked us to stop. We keep that so we can prove they agreed and so we never text someone who said stop. The hash cannot be reversed to recover the number by ordinary means.</li>
   </ul>
   <p><strong>Please tell the person you have listed them.</strong> Until they agree, we will not text them, and no one will be alerted if your check-in expires.</p>
   <hr />
@@ -231,8 +243,10 @@
   <ul>
   <li><strong>Account data</strong>: while your account exists.</li>
   <li><strong>Precise location history</strong>: deleted 30 days after it is created.</li>
-  <li><strong>Messages and matches</strong>: while your account exists, or until the match ends.</li>
-  <li><strong>Emergency contact</strong>: until you remove it or delete your account.</li>
+  <li><strong>Messages and matches</strong>: when a match ends (by either of you, by a block, a report or expiry), the conversation closes and neither of you can see it in the app any more. We keep the messages, hidden, until the account of the person who sent them is deleted. Then their text is erased.</li>
+  <li><strong>Emergency contact</strong>: their name and number until you remove them or delete your account. After that, only the hashed number and the consent and opt-out record described in Section 6.</li>
+  <li><strong>Date of birth</strong>: while your account exists.</li>
+  <li><strong>Verification selfie</strong>: deleted right after the comparison. Only the result and the match score are kept, while your account exists.</li>
   <li><strong>Reports and safety records</strong>: retained after account deletion where necessary to keep other users safe. See Section 9.</li>
   </ul>
   <hr />
@@ -248,17 +262,20 @@
   <p>If you are a California resident, you have additional rights under the CCPA, including the right to know what we collect, to request deletion, and not to be discriminated against for exercising those rights. We do not sell personal information as that term is defined by the CCPA.</p>
   <hr />
   <h2>9. What survives account deletion</h2>
-  <p>Deleting your account removes your profile, photos, messages, matches, and emergency contact.</p>
-  <p>Two things do not go away:</p>
+  <p>Deleting your account removes your profile, photos, preferences, date of birth, and location history. It ends your matches and erases the text of every message you sent; the other person no longer sees them. Messages the other person sent you stay in their own history until their account is deleted. Your emergency contact's name and number are deleted.</p>
+  <p>These things do not go away:</p>
   <p><strong>Safety reports filed about you by other people.</strong> These are the other person's account of their own experience, and we keep them so that a record of a safety concern cannot be erased by the person it concerns.</p>
-  <p><strong>A record that an account was banned.</strong> If your account was banned for a safety reason, we retain a one-way cryptographic hash of the phone number so that the ban cannot be trivially undone by deleting and re-registering. This hash cannot be reversed to recover your number by ordinary means, but we want to be clear that it is derived from it. We retain it only for accounts banned for safety reasons.</p>
-  <p>If you believe either applies to you in error, contact support@stringdatingapp.com.</p>
+  <p><strong>A record that an account was banned.</strong> If your account was banned, for a safety reason or because it belongs to someone under 18, we retain a one-way cryptographic hash of the phone number so that the ban cannot be trivially undone by deleting and re-registering. This hash cannot be reversed to recover your number by ordinary means, but we want to be clear that it is derived from it. We retain it only for banned accounts.</p>
+  <p><strong>Reports you filed</strong>, without the details you wrote, so that a safety record is not lost when the person who raised it leaves. Blocks other people placed on you also stay, because they protect someone who is still here.</p>
+  <p><strong>Your emergency contact's consent record.</strong> A one-way hash of their number, when they agreed to alerts and to which text, and whether they asked us to stop (Section 6).</p>
+  <p><strong>Records we need to show we followed the rules.</strong> That your account existed and was deleted, and when, why it was frozen or banned if it was, and which version of these terms you accepted and when. These records contain no profile, photos or messages.</p>
+  <p>If you believe any of this applies to you in error, contact support@stringdatingapp.com.</p>
   <hr />
   <h2>10. Security</h2>
   <p>We use encryption in transit, store credentials with a managed authentication provider, and restrict internal access to production data. No system is perfectly secure, and we will not claim otherwise.</p>
   <hr />
   <h2>11. Age</h2>
-  <p>String is for people 18 and older. We ask for your date of birth at signup and do not knowingly allow anyone under 18 to use the app. If we learn that an account belongs to someone under 18, we delete it.</p>
+  <p>String is for people 18 and older. We ask for your date of birth at signup and do not knowingly allow anyone under 18 to use the app. If we learn that an account belongs to someone under 18, we ban it at once and delete its data within 30 days, in the same way as when an account is deleted. The only records we keep are the ones described in Section 9.</p>
   <hr />
   <h2>12. Changes</h2>
   <p>If we change this policy in a way that materially affects you, we will tell you in the app before the change takes effect.</p>
@@ -289,7 +306,7 @@
   </div>
   <div class="copyright">
     <span>© 2026 String. All rights reserved.</span>
-    <span>Chicago, Illinois</span>
+    <span>String Dating Inc., St Joseph, Michigan</span>
   </div>
 </footer>
 
