@@ -194,7 +194,7 @@
       } else if (code === 'INVITE_INVALID') {
         show('state-invalid'); return;
       } else if (code === 'REQUEST_LIMIT') {
-        formError("We've already texted you recently. Check your messages and reply YES, or try again tomorrow.");
+        formError("We can't text this number right now. Please try again later.");
       } else if (code === 'CONSENT_VERSION_OUTDATED') {
         formError('This page is out of date. Reload it and try again.');
       } else if (r.status === 429) {

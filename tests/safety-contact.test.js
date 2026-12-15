@@ -59,7 +59,8 @@ const TOKEN = 'A'.repeat(43);
   ok(d.getElementById('state-done').getAttribute('aria-live') === 'polite', 'success panel is a polite live region');
   ok(!/You're confirmed|you're confirmed|You are confirmed/.test(done), 'success state never says "confirmed" (the contact is confirmed by their YES, not by this page)');
   confirmReply = [429, { error: { code: 'REQUEST_LIMIT' } }]; d.getElementById('state-done').classList.add('hidden'); d.getElementById('state-form').classList.remove('hidden'); submit(); await tick();
-  ok(d.getElementById('form-error').textContent.includes("already texted you"), 'REQUEST_LIMIT: tells them to check messages');
+  ok(d.getElementById('form-error').textContent === "We can't text this number right now. Please try again later.", 'REQUEST_LIMIT: the neutral line (no "reply YES", no "tomorrow")');
+  ok(!/reply YES|tomorrow|already texted/i.test(d.getElementById('form-error').textContent), 'REQUEST_LIMIT: nothing that steers the contact or names a time');
   confirmReply = [400, { error: { code: 'CONSENT_VERSION_OUTDATED' } }]; submit(); await tick();
   ok(d.getElementById('form-error').textContent.includes('out of date'), 'CONSENT_VERSION_OUTDATED: reload message');
   // 4. network down on lookup
