@@ -25,7 +25,11 @@ const TOKEN = 'A'.repeat(43);
   ok(!d.getElementById('sc-consent').checked, 'example: checkbox unchecked');
   ok([...d.querySelectorAll('.first-name')].every(e => e.textContent === 'Alex'), 'example: placeholder name everywhere');
   ok(calls.length === 0, 'example: no API call');
-  ok(d.querySelector('label[for=sc-consent]').textContent.includes('I agree to receive text message safety alerts from String if Alex starts a safety check-in and does not confirm they are safe. String will text this number once to confirm, and alerts start only after I reply YES from this phone. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.'), 'example: exact consent text (v2)');
+  // The WHOLE approved block, not a fragment: an added sentence fails this.
+  ok(d.querySelector('label[for=sc-consent]').textContent.replace(/\s+/g, ' ').trim() === 'I agree to receive text message safety alerts from String if Alex starts a safety check-in and does not confirm they are safe. String will text this number once to confirm, and alerts start only after I reply YES from this phone. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Terms · Privacy Policy', 'example: exact consent block (v2)');
+  ok(d.getElementById('sc-submit').textContent === 'Continue', 'example: the button reads Continue before anything is pressed');
+  const labelless = [...d.getElementById('state-form').children].filter(e => !e.classList.contains('consent')).map(e => e.textContent).join(' ');
+  ok(!/text you once|from your phone/i.test(labelless), 'form intro adds no unapproved sentence (only the consent block may mention the YES step)');
   ok(d.querySelector('a[href="/terms"]') && d.querySelector('a[href="/privacy"]'), 'links to /terms and /privacy');
   // 2. no / bad token
   ({ d, calls } = load('https://stringdatingapp.com/safety-contact', () => [500, {}])); await tick();
@@ -49,10 +53,11 @@ const TOKEN = 'A'.repeat(43);
   ok(d.getElementById('form-error').textContent.includes('Text START to +13125550000'), '21610: START instruction');
   confirmReply = [200, { data: { status: 'awaiting_reply', nextStep: 'reply_yes' } }]; submit(); await tick();
   ok(vis(d, 'state-done'), 'success state');
-  const done = d.getElementById('state-done').textContent;
-  ok(done.includes('Reply YES') && done.includes('Check your phone'), 'success state tells the contact to reply YES');
+  const done = d.getElementById('state-done').textContent.replace(/\s+/g, ' ').trim();
+  ok(done === 'Check your phone We texted you. Reply YES to finish. Alerts start only after you reply YES. Reply STOP to any message from String to opt out.', 'success panel is exactly the approved words');
+  ok(d.activeElement === d.getElementById('done-heading'), 'success: focus moves to the panel heading (VoiceOver reads it, then the instruction)');
+  ok(d.getElementById('state-done').getAttribute('aria-live') === 'polite', 'success panel is a polite live region');
   ok(!/You're confirmed|you're confirmed|You are confirmed/.test(done), 'success state never says "confirmed" (the contact is confirmed by their YES, not by this page)');
-  ok(d.getElementById('sc-submit').textContent === 'Continue' || vis(d, 'state-done'), 'button reads Continue');
   confirmReply = [429, { error: { code: 'REQUEST_LIMIT' } }]; d.getElementById('state-done').classList.add('hidden'); d.getElementById('state-form').classList.remove('hidden'); submit(); await tick();
   ok(d.getElementById('form-error').textContent.includes("already texted you"), 'REQUEST_LIMIT: tells them to check messages');
   confirmReply = [400, { error: { code: 'CONSENT_VERSION_OUTDATED' } }]; submit(); await tick();

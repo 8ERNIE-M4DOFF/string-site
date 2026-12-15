@@ -52,10 +52,9 @@
       <p>It may have expired, already been used, or been replaced by a newer one. Ask the person who sent it to send you a new link from the String app.</p>
     </div>
 
-    <div class="form-card hidden" id="state-done">
-      <h1>Check your phone</h1>
-      <p>We've texted you once. <strong>Reply YES to that text to finish.</strong> Alerts start only after you reply YES.</p>
-      <p>After that, you'll hear from String again only if <span class="first-name"></span>'s safety check-in expires without them confirming they're safe.</p>
+    <div class="form-card hidden" id="state-done" role="status" aria-live="polite">
+      <h1 id="done-heading" tabindex="-1">Check your phone</h1>
+      <p>We texted you. Reply YES to finish. Alerts start only after you reply YES.</p>
       <p>Reply STOP to any message from String to opt out.</p>
     </div>
 
@@ -66,7 +65,7 @@
       <p><strong>String Safety Alerts</strong></p>
       <h1><span class="first-name"></span> wants you as their safety contact</h1>
       <p><span class="first-name"></span> uses String, a dating app, and can start a safety check-in before a date. If they don't confirm they're safe before the timer runs out, String can text you so you can check on them.</p>
-      <p>String will never text you unless you agree below. After you agree, we text you once, and you reply YES from your phone to finish.</p>
+      <p>String will never text you unless you agree below.</p>
 
       <div class="msg msg-error hidden" id="form-error" role="alert"></div>
 
@@ -103,6 +102,9 @@
     ['state-loading', 'state-invalid', 'state-done', 'state-form'].forEach(function (s) {
       $(s).classList.toggle('hidden', s !== id);
     });
+    // The form that was just used disappears: send focus (and so VoiceOver) to
+    // the new panel's heading, which is followed by the instruction to reply YES.
+    if (id === 'state-done') $('done-heading').focus();
   }
   function setName(name) {
     // textContent, never innerHTML: the name is user-supplied.
