@@ -52,9 +52,9 @@
       <p>It may have expired, already been used, or been replaced by a newer one. Ask the person who sent it to send you a new link from the String app.</p>
     </div>
 
-    <div class="form-card hidden" id="state-done">
-      <h1>You're confirmed</h1>
-      <p>We've sent you one text to confirm. You'll hear from String again only if <span class="first-name"></span>'s safety check-in expires without them confirming they're safe.</p>
+    <div class="form-card hidden" id="state-done" role="status" aria-live="polite">
+      <h1 id="done-heading" tabindex="-1">Check your phone</h1>
+      <p>We texted you. Reply YES to finish. Alerts start only after you reply YES.</p>
       <p>Reply STOP to any message from String to opt out.</p>
     </div>
 
@@ -76,11 +76,11 @@
 
       <div class="consent">
         <input type="checkbox" id="sc-consent" name="consent">
-        <label for="sc-consent">I agree to receive text message safety alerts from String if <span class="first-name"></span> starts a safety check-in and does not confirm they are safe. Message frequency varies, and alerts are sent only if a check-in expires. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. <a href="/terms" target="_blank" rel="noreferrer">Terms</a> · <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a></label>
+        <label for="sc-consent">I agree to receive text message safety alerts from String if <span class="first-name"></span> starts a safety check-in and does not confirm they are safe. String will text this number once to confirm, and alerts start only after I reply YES from this phone. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. <a href="/terms" target="_blank" rel="noreferrer">Terms</a> · <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a></label>
       </div>
       <p>Agreeing is optional and is not required to use anything.</p>
 
-      <button type="submit" class="btn btn-primary" id="sc-submit" style="width:100%;">Confirm</button>
+      <button type="submit" class="btn btn-primary" id="sc-submit" style="width:100%;">Continue</button>
     </form>
 
   </div>
@@ -88,10 +88,12 @@
 
 <script>
 (function () {
-  // The consent text above is version 1. The API keeps the canonical text for
-  // every version and refuses any version it doesn't know. Changing a word of
-  // the checkbox label means a new version on BOTH sides.
-  var CONSENT_TEXT_VERSION = 'v1';
+  // The consent text above is version 2 (version 1 said alerts start as soon as
+  // the box is ticked; it stays on the API as the record of past consents). The
+  // API keeps the canonical text for every version and refuses any it doesn't
+  // know, and refuses v1 submissions. Changing a word of the checkbox label
+  // means a new version on BOTH sides.
+  var CONSENT_TEXT_VERSION = 'v2';
   var API = 'https://string-api-pt0c.onrender.com';
   var EXAMPLE_NAME = 'Alex';
 
@@ -100,6 +102,9 @@
     ['state-loading', 'state-invalid', 'state-done', 'state-form'].forEach(function (s) {
       $(s).classList.toggle('hidden', s !== id);
     });
+    // The form that was just used disappears: send focus (and so VoiceOver) to
+    // the new panel's heading, which is followed by the instruction to reply YES.
+    if (id === 'state-done') $('done-heading').focus();
   }
   function setName(name) {
     // textContent, never innerHTML: the name is user-supplied.
@@ -175,7 +180,7 @@
 
     var btn = $('sc-submit');
     btn.disabled = true;
-    btn.textContent = 'Confirming…';
+    btn.textContent = 'Sending…';
     post('/safety-contact/confirm', {
       token: token, phone: phone, consent: true, consentTextVersion: CONSENT_TEXT_VERSION
     }).then(function (r) {
@@ -185,9 +190,13 @@
         formError("That number doesn't match the one you were invited with. Check it and try again.");
       } else if (code === 'SMS_OPTED_OUT') {
         var from = r.json.error.sendFrom ? ' to ' + r.json.error.sendFrom : '';
-        formError('This number previously replied STOP to String. Text START' + from + ', then press Confirm again.');
+        formError('This number previously replied STOP to String. Text START' + from + ', then press Continue again.');
       } else if (code === 'INVITE_INVALID') {
         show('state-invalid'); return;
+      } else if (code === 'REQUEST_LIMIT') {
+        formError("We can't text this number right now. Please try again later.");
+      } else if (code === 'CONSENT_VERSION_OUTDATED') {
+        formError('This page is out of date. Reload it and try again.');
       } else if (r.status === 429) {
         formError('Too many attempts. Please wait a few minutes and try again.');
       } else if (code === 'SMS_UNDELIVERABLE') {
@@ -198,11 +207,11 @@
         formError("Something went wrong on our side and you haven't been confirmed. Please try again.");
       }
       btn.disabled = false;
-      btn.textContent = 'Confirm';
+      btn.textContent = 'Continue';
     }).catch(function () {
       formError("We couldn't reach String, so you haven't been confirmed. Check your connection and try again.");
       btn.disabled = false;
-      btn.textContent = 'Confirm';
+      btn.textContent = 'Continue';
     });
   });
 })();
