@@ -87,7 +87,7 @@ const TOKEN = 'A'.repeat(43);
   ok(r6.d.getElementById('form-error').textContent.includes("couldn't reach String just now, so you haven't been confirmed") && !vis(r6.d, 'state-done'), 'SMS_UNAVAILABLE: "couldn\'t reach", not confirmed');
   cr = [422, { error: { code: 'SMS_UNDELIVERABLE' } }]; sub6(); await tick();
   ok(r6.d.getElementById('form-error').textContent.includes("couldn't text that number"), 'SMS_UNDELIVERABLE message');
-  // Texting switched OFF (Malcolm 2026-12-15): its own line, not "couldn't reach String", and never "confirmed".
+  // Texting switched OFF (2026-12-15): its own line, not "couldn't reach String", and never "confirmed".
   cr = [503, { error: { code: 'SMS_NOT_ENABLED' } }]; sub6(); await tick();
   ok(r6.d.getElementById('form-error').textContent === "Safety texts aren't switched on yet, so you can't confirm right now. Nothing was saved.", 'SMS_NOT_ENABLED: the off line, exactly');
   ok(!/couldn't reach/.test(r6.d.getElementById('form-error').textContent) && !vis(r6.d, 'state-done'), 'SMS_NOT_ENABLED: not the transient wording, not done');
