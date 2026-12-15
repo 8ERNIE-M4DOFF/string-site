@@ -201,6 +201,11 @@
         formError('Too many attempts. Please wait a few minutes and try again.');
       } else if (code === 'SMS_UNDELIVERABLE') {
         formError("We couldn't text that number, so you haven't been confirmed. Check it's a mobile number and try again.");
+      } else if (code === 'SMS_NOT_ENABLED') {
+        // A decision, not a fault: safety texts are not switched on yet, so nothing was
+        // saved and the contact cannot confirm. (A 503 with this code, distinct from the
+        // transient SMS_UNAVAILABLE below.)
+        formError("Safety texts aren't switched on yet, so you can't confirm right now. Nothing was saved.");
       } else if (code === 'SMS_UNAVAILABLE' || code === 'SMS_FAILED' || r.status >= 500) {
         formError("We couldn't reach String just now, so you haven't been confirmed. Please try again in a minute.");
       } else {
