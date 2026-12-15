@@ -53,8 +53,9 @@
     </div>
 
     <div class="form-card hidden" id="state-done">
-      <h1>You're confirmed</h1>
-      <p>We've sent you one text to confirm. You'll hear from String again only if <span class="first-name"></span>'s safety check-in expires without them confirming they're safe.</p>
+      <h1>Check your phone</h1>
+      <p>We've texted you once. <strong>Reply YES to that text to finish.</strong> Alerts start only after you reply YES.</p>
+      <p>After that, you'll hear from String again only if <span class="first-name"></span>'s safety check-in expires without them confirming they're safe.</p>
       <p>Reply STOP to any message from String to opt out.</p>
     </div>
 
@@ -65,7 +66,7 @@
       <p><strong>String Safety Alerts</strong></p>
       <h1><span class="first-name"></span> wants you as their safety contact</h1>
       <p><span class="first-name"></span> uses String, a dating app, and can start a safety check-in before a date. If they don't confirm they're safe before the timer runs out, String can text you so you can check on them.</p>
-      <p>String will never text you unless you agree below.</p>
+      <p>String will never text you unless you agree below. After you agree, we text you once, and you reply YES from your phone to finish.</p>
 
       <div class="msg msg-error hidden" id="form-error" role="alert"></div>
 
@@ -76,11 +77,11 @@
 
       <div class="consent">
         <input type="checkbox" id="sc-consent" name="consent">
-        <label for="sc-consent">I agree to receive text message safety alerts from String if <span class="first-name"></span> starts a safety check-in and does not confirm they are safe. Message frequency varies, and alerts are sent only if a check-in expires. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. <a href="/terms" target="_blank" rel="noreferrer">Terms</a> · <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a></label>
+        <label for="sc-consent">I agree to receive text message safety alerts from String if <span class="first-name"></span> starts a safety check-in and does not confirm they are safe. String will text this number once to confirm, and alerts start only after I reply YES from this phone. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. <a href="/terms" target="_blank" rel="noreferrer">Terms</a> · <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a></label>
       </div>
       <p>Agreeing is optional and is not required to use anything.</p>
 
-      <button type="submit" class="btn btn-primary" id="sc-submit" style="width:100%;">Confirm</button>
+      <button type="submit" class="btn btn-primary" id="sc-submit" style="width:100%;">Continue</button>
     </form>
 
   </div>
@@ -88,10 +89,12 @@
 
 <script>
 (function () {
-  // The consent text above is version 1. The API keeps the canonical text for
-  // every version and refuses any version it doesn't know. Changing a word of
-  // the checkbox label means a new version on BOTH sides.
-  var CONSENT_TEXT_VERSION = 'v1';
+  // The consent text above is version 2 (version 1 said alerts start as soon as
+  // the box is ticked; it stays on the API as the record of past consents). The
+  // API keeps the canonical text for every version and refuses any it doesn't
+  // know, and refuses v1 submissions. Changing a word of the checkbox label
+  // means a new version on BOTH sides.
+  var CONSENT_TEXT_VERSION = 'v2';
   var API = 'https://string-api-pt0c.onrender.com';
   var EXAMPLE_NAME = 'Alex';
 
@@ -175,7 +178,7 @@
 
     var btn = $('sc-submit');
     btn.disabled = true;
-    btn.textContent = 'Confirming…';
+    btn.textContent = 'Sending…';
     post('/safety-contact/confirm', {
       token: token, phone: phone, consent: true, consentTextVersion: CONSENT_TEXT_VERSION
     }).then(function (r) {
@@ -185,9 +188,13 @@
         formError("That number doesn't match the one you were invited with. Check it and try again.");
       } else if (code === 'SMS_OPTED_OUT') {
         var from = r.json.error.sendFrom ? ' to ' + r.json.error.sendFrom : '';
-        formError('This number previously replied STOP to String. Text START' + from + ', then press Confirm again.');
+        formError('This number previously replied STOP to String. Text START' + from + ', then press Continue again.');
       } else if (code === 'INVITE_INVALID') {
         show('state-invalid'); return;
+      } else if (code === 'REQUEST_LIMIT') {
+        formError("We've already texted you recently. Check your messages and reply YES, or try again tomorrow.");
+      } else if (code === 'CONSENT_VERSION_OUTDATED') {
+        formError('This page is out of date. Reload it and try again.');
       } else if (r.status === 429) {
         formError('Too many attempts. Please wait a few minutes and try again.');
       } else if (code === 'SMS_UNDELIVERABLE') {
@@ -198,11 +205,11 @@
         formError("Something went wrong on our side and you haven't been confirmed. Please try again.");
       }
       btn.disabled = false;
-      btn.textContent = 'Confirm';
+      btn.textContent = 'Continue';
     }).catch(function () {
       formError("We couldn't reach String, so you haven't been confirmed. Check your connection and try again.");
       btn.disabled = false;
-      btn.textContent = 'Confirm';
+      btn.textContent = 'Continue';
     });
   });
 })();
