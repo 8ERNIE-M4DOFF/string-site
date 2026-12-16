@@ -87,7 +87,39 @@ const TOKEN = 'A'.repeat(43);
   ok(r6.d.getElementById('form-error').textContent.includes("couldn't reach String just now, so you haven't been confirmed") && !vis(r6.d, 'state-done'), 'SMS_UNAVAILABLE: "couldn\'t reach", not confirmed');
   cr = [422, { error: { code: 'SMS_UNDELIVERABLE' } }]; sub6(); await tick();
   ok(r6.d.getElementById('form-error').textContent.includes("couldn't text that number"), 'SMS_UNDELIVERABLE message');
+  // Backstop: texting switched OFF answered on submit: its own line, not "couldn't reach String", never "confirmed".
+  cr = [503, { error: { code: 'SMS_NOT_ENABLED' } }]; sub6(); await tick();
+  ok(r6.d.getElementById('form-error').textContent === "Safety texts aren't switched on yet, so you can't confirm right now. Nothing was saved.", 'SMS_NOT_ENABLED: the off line, exactly');
+  ok(!/couldn't reach/.test(r6.d.getElementById('form-error').textContent) && !vis(r6.d, 'state-done'), 'SMS_NOT_ENABLED: not the transient wording, not done');
+  cr = [503, { error: { code: 'SMS_UNAVAILABLE' } }]; sub6(); await tick();
+  ok(r6.d.getElementById('form-error').textContent.includes("couldn't reach String just now"), 'texting ON but faulty (SMS_UNAVAILABLE): still the transient wording');
   cr = [503, { error: { code: 'RATE_LIMIT_UNAVAILABLE' } }]; sub6(); await tick();
   ok(r6.d.getElementById('form-error').textContent.includes("couldn't reach String") && !vis(r6.d, 'state-invalid'), 'confirm 503: "couldn\'t reach", not "invalid"');
+  // 7. Texting OFF is said BEFORE the form is used (the lookup's smsEnabled).
+  const BANNER = "Safety texts aren't switched on yet, so you can't confirm right now.";
+  const offPage = load('https://stringdatingapp.com/safety-contact#' + TOKEN, (u) => u.endsWith('/lookup') ? [200, { data: { firstName: 'Sam', smsEnabled: false } }] : [500, {}]);
+  await tick();
+  const od = offPage.d;
+  ok(vis(od, 'state-form'), 'off: the form page still shows (the contact sees why)');
+  ok(vis(od, 'sc-off-banner') && od.getElementById('sc-off-banner').textContent === BANNER, 'off: the banner, exactly');
+  const FOLLOWING = 4; // Node.DOCUMENT_POSITION_FOLLOWING
+  const banner = od.getElementById('sc-off-banner');
+  ok((banner.compareDocumentPosition(od.querySelector('#state-form h1')) & FOLLOWING) !== 0 && (banner.compareDocumentPosition(od.getElementById('sc-phone')) & FOLLOWING) !== 0, 'off: the banner sits above the heading and the form fields')
+  ok(od.getElementById('sc-submit').disabled === true, 'off: the submit button is disabled');
+  ok(od.getElementById('sc-submit').getAttribute('aria-describedby') === 'sc-off-banner', 'off: the disabled button points at the reason (accessible state)');
+  ok(od.getElementById('sc-off-banner').getAttribute('role') === 'status', 'off: the banner is announced (role=status)');
+  od.getElementById('sc-consent').checked = true; od.getElementById('sc-phone').value = '3125550148';
+  od.getElementById('state-form').dispatchEvent(new offPage.w.Event('submit', { cancelable: true })); await tick();
+  ok(offPage.calls.length === 1, 'off: Enter in a field cannot submit (only the lookup was called)');
+  for (const data of [{ firstName: 'Sam', smsEnabled: true }, { firstName: 'Sam' }]) {
+    const onPage = load('https://stringdatingapp.com/safety-contact#' + TOKEN, (u) => u.endsWith('/lookup') ? [200, { data }] : [500, {}]);
+    await tick();
+    const label = 'smsEnabled' in data ? 'on' : 'older server (no smsEnabled)';
+    ok(!vis(onPage.d, 'sc-off-banner'), label + ': no banner');
+    ok(onPage.d.getElementById('sc-submit').disabled === false && !onPage.d.getElementById('sc-submit').hasAttribute('aria-describedby'), label + ': the submit is enabled and unchanged');
+  }
+  const exPage = load('https://stringdatingapp.com/safety-contact/example', () => [500, {}]);
+  await tick();
+  ok(!vis(exPage.d, 'sc-off-banner'), 'the reviewer example page never shows the banner');
   process.exit(fails ? 1 : 0);
 })();
